@@ -27,7 +27,6 @@
  */
 
 #include <nsp/nsp.h>
-#include <nsp/linking.h>
 #include <nsp/graphics-new/Graphics.h>
 #include <scicos/simul4.h>
 #include <scicos/blocks.h>
@@ -37,6 +36,8 @@
 #include <nsp/blas.h>
 #include <nsp/menus.h>
 #include <nsp/sharedlib.h>
+#include <nsp/nsptcl.h>
+#include <nsp/linking.h>
 #include "../libinteg/integ.h"
 #include "sundials/sundials.h"
 #include "ezxml.h"
@@ -395,7 +396,7 @@ void *
 scicos_get_function (char *fname)
 {
   char fname1[256];
-  int (*loc) ();
+  int (*loc) (Stack,  int,  int,  int);
   int i = 0;
   while (tabsim[i].name != (char *) NULL)
     {
