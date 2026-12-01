@@ -53,13 +53,12 @@ OBJS = $(OBJSC)
 
 # extra libraries needed for linking 
 # it is mandatory on win32 to give this extra argument.
-OTHERLIBS=-llapack -lblas `$(PKG_CONFIG) $(GTK_PKG) --libs`
-
+OTHERLIBS=`$(PKG_CONFIG) $(GTK_PKG) --libs` $(LAPACK_LIBS) $(BLAS_LIBS) 
 include $(SCIDIR)/config/Makeso.incl
 
 
 
-Makefile.mak	: Makefile
+Makefile.mak: Makefile
 	$(SCIDIR)/scripts/Mak2VCMak Makefile
 
 Makefile.libmk	: Makefile
