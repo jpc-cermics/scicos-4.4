@@ -125,7 +125,7 @@ function [scs_m,have_moved]=stupid_movecorner(scs_m,k,xc,yc,wh)
     if nb>2 then
       if ~cursor_changed then
         cursor_changed=%t
-        xcursor(52);
+        xcursor("move");
       end
       xc1=rep(1), yc1=rep(2)
       if options('Snap') then
@@ -456,7 +456,7 @@ function [scs_m,have_moved] = stupid_MultiMoveObject(scs_m, Select, xc, yc,smart
       end
       if ~cursor_changed then
         cursor_changed=%t
-        xcursor(52)
+        xcursor("move")
       end
       //** Move the SuperCompound
       for k = SuperCompound_id

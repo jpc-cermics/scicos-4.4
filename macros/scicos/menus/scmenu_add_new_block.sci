@@ -62,7 +62,7 @@ function [scs_m,fct,Select]=do_addnew(scs_m,Select)
   xinfo('Choose block position in the window')
 
   // Interactive position of the block 
-  xcursor(52);
+  xcursor("move");
   // initial point is %pt;
   // XXX: ici Il faudrait demander ou est la souris 
   //      pour correctement initialiser %pt. 

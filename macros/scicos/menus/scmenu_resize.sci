@@ -77,9 +77,9 @@ function [scs_m]=do_resize(scs_m,setsize=%f,bot=%t)
     
     if ~setsize then
       if bot then
-        xcursor(GDK.BOTTOM_RIGHT_CORNER)
+        xcursor("se-resize")
       else
-        xcursor(GDK.TOP_LEFT_CORNER)
+        xcursor("nw-resize")
       end
 
       F=get_current_figure();

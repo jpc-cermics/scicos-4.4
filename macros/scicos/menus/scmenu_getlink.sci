@@ -110,7 +110,7 @@ function [scs_m,needcompile]=do_getlink(%pt,scs_m,needcompile,smart)
   //----------- get link path ----------------------------------------
   //------------------------------------------------------------------
   // Make a new polyline
-  xcursor(GDK.PENCIL);
+  xcursor("pointer");
   F.start_compound[];
   xpoly(xo,yo);
   C=F.end_compound[];

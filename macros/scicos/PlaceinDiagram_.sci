@@ -31,7 +31,7 @@ function [%pt,scs_m,needcompile]=do_placeindiagram_new(scs_m,blk)
   o.graphics.orig=orig
   xset('window',curwin);
   xselect();
-  xcursor(52);
+  xcursor("move");
   rep(3)=-1
   // initial point is %pt;
   pt=[xc,yc];

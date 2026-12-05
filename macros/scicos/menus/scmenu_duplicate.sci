@@ -34,7 +34,7 @@ function [scs_m,changed]=do_duplicate(pt,scs_m,Select)
   // -----------
   xset('window',curwin);
   xselect();
-  xcursor(52);
+  xcursor("move");
   rep(3)=-1
   // initial point is %pt;
   if isempty(pt) then 

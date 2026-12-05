@@ -42,7 +42,7 @@ function [%pt,scs_m,have_moved]=do_stupidsmartmove(%pt,Select,scs_m)
   if isempty(k) then return, end;
   scs_m_save=scs_m;
   if scs_m.objs(k).type == 'Link' then
-    xcursor(52);
+    xcursor("move");
     [scs_m,have_moved]=do_smart_move_link(scs_m,k,xc,yc,-wh-1,on_pt)
     xcursor();
   end

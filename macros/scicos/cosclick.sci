@@ -120,7 +120,7 @@ function [btn,%pt,win,Cmenu]=cosclick()
       F.remove[gr_port]
       F.invalidate[];
       port_hilited=%f
-      xcursor(GDK.CROSSHAIR)
+      xcursor("crosshair")
     end
   endfunction
 
@@ -163,7 +163,7 @@ function [btn,%pt,win,Cmenu]=cosclick()
       gr_block.hilite_type=htype
       gr_block.hilite_size=hsize
       gr_block.invalidate[]
-      xcursor(GDK.CROSSHAIR)
+      xcursor("crosshair")
       c_hilited=%f
     end
   endfunction
@@ -175,9 +175,9 @@ function [btn,%pt,win,Cmenu]=cosclick()
     gr_block.invalidate[]
     c_hilited=%t
     if corner=='tl' then
-     xcursor(GDK.TOP_LEFT_CORNER)
+     xcursor("nw-resize")
     elseif corner=='br' then
-     xcursor(GDK.BOTTOM_RIGHT_CORNER)
+     xcursor("se-resize")
     end
   endfunction
 
@@ -192,7 +192,7 @@ function [btn,%pt,win,Cmenu]=cosclick()
   enablemenus();
 
   if isempty(scicos_dblclk) then
-    xcursor(GDK.CROSSHAIR)
+    xcursor("crosshair")
     btn=-1
 
     win_tooltip=[];
@@ -228,7 +228,7 @@ function [btn,%pt,win,Cmenu]=cosclick()
               win_tooltip=destroy_block_tooltip(win_tooltip)
               c_hilited=unhilite_cblock(gr_block,c_hilited,htype,hsize)
               if ~port_hilited then
-                xcursor(GDK.PENCIL)
+                xcursor("pointer")
                 gr_port=hilite_port(xyo(1),xyo(2),scs_m.objs(kk))
                 port_hilited=%t
               end
