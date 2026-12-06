@@ -190,12 +190,22 @@ function L=gtk_scicos_x_choices(desc,Li)
     button_help=gtkbutton_new(label="Help")
     hbox.pack_start[button_help]
     button_cancel = gtkbutton_new(label="Cancel")
-    hbox.pack_start[button_cancel]
-    hbox.set_child_secondary[button_cancel,%t]
     button_ok=gtkbutton_new(label="Ok")
-    button_ok.grab_default[]
-    hbox.pack_start[button_ok]
-    hbox.set_child_secondary[button_ok,%t]
+    if gtk_get_major_version() >= 4 then
+      // gtk4: no GtkButtonBox, Help on the left and Cancel, Ok on the right
+      hbox.set_spacing[6];
+      button_cancel.set_hexpand[%t];
+      button_cancel.set_halign[GTK.ALIGN_END];
+      hbox.append[button_cancel];
+      hbox.append[button_ok];
+      dialog.set_default_widget[button_ok];
+    else
+      hbox.pack_start[button_cancel]
+      hbox.set_child_secondary[button_cancel,%t]
+      button_ok.grab_default[]
+      hbox.pack_start[button_ok]
+      hbox.set_child_secondary[button_ok,%t]
+    end
   else
     hbox=gtkhbuttonbox_new();
     hbox.user_data=0
