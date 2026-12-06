@@ -225,6 +225,7 @@ function icon_list=scicos_build_iconlist(S,combo)
   endfunction
 
   icon_list = gtkiconview_new ();
+  scicos_gtk4_set_icon_size(icon_list,64);
   icon_list.set_selection_mode[GTK.SELECTION_SINGLE];
   // icon_list.set_selection_mode[GTK.SELECTION_MULTIPLE];
   icon_list.set_size_request[200,-1]

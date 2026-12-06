@@ -120,6 +120,7 @@ function window=scicos_palette_treeview(L)
   scicos_palette_tv_model(none_create(),model,H)
 
   treeview=gtktreeview_new();
+  scicos_gtk4_set_icon_size(treeview,40);
   treeview.set_model[model=model];
 
   treeview.connect["button_press_event",press_event_handler];

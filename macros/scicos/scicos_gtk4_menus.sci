@@ -28,7 +28,7 @@ function icon=scicos_gtk4_icon_name(stock)
      "gtk-cut","edit-cut";"gtk-copy","edit-copy";"gtk-paste","edit-paste";
      "gtk-go-up","go-up";"gtk-goto-top","go-top";
      "gtk-preferences","preferences-system";"gtk-execute","system-run";
-     "gtk-media-play","media-playback-start";"gtk-cancel","process-stop";
+     "gtk-media-play","media-playback-start";"gtk-cancel","media-playback-stop";
      "gtk-quit","application-exit";"gtk-close","window-close";
      "gtk-about","help-about";"gtk-help","help-browser";
      "gtk-refresh","view-refresh";"gtk-clear","edit-clear";
@@ -223,4 +223,14 @@ function scicos_gtk4_group_set_sensitivity(window,gnames,sensitive)
   for i=1:size(names,'*')
     scicos_gtk4_action_update(window,group.lookup_action[names(i)]);
   end
+endfunction
+
+function scicos_gtk4_set_icon_size(widget,size)
+// gtk4: the pixbufs of cell renderers are drawn at the icon size given
+// by css (16 pixels by default), the block images need larger icons.
+  if gtk_get_major_version() < 4 then return;end
+  provider = gtk_css_provider_new();
+  provider.load_from_data[sprintf("* { -gtk-icon-size: %dpx; }",size),-1];
+  context = widget.get_style_context[];
+  context.add_provider[provider,600];
 endfunction

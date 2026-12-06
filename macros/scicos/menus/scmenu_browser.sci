@@ -172,6 +172,7 @@ function window=do_browser(scs_m)
   scicos_browser_tv_model(none_create(),model,L,H);
   //
   treeview=gtktreeview_new();
+  scicos_gtk4_set_icon_size(treeview,40);
   treeview.set_model[model=model];
   treeview.connect["button_press_event",press_event_handler];
   targets = list( list("GTK_TREE_MODEL_ROW",GTK.TARGET_SAME_APP, 0)  );
