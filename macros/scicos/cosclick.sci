@@ -2,7 +2,12 @@ function [btn,%pt,win,Cmenu]=cosclick()
 
   //build a windows tooltip for blk when mouse pointer
   //is above a block
-  function win_tooltip=build_block_tooltip(o)
+  function win_tooltip=build_block_tooltip(o,xc,yc)
+    if gtk_get_major_version() >= 4 then
+      // gtk4: a popover attached to the drawing area
+      win_tooltip=scicos_gtk4_tooltip_new(o,xc,yc);
+      return;
+    end
     if %win32 then
       win_tooltip = gtkwindow_new(type=1)
       win_tooltip.set_type_hint[GDK.WINDOW_TYPE_HINT_TOOLTIP]
@@ -63,6 +68,12 @@ function [btn,%pt,win,Cmenu]=cosclick()
   //callback to show the tooltip
   function y=show_block_tooltip(args)
     win_tooltip=args(1)
+    if gtk_get_major_version() >= 4 then
+      win_tooltip.popup[];
+      win_tooltip.set_data[id=0];
+      y=%f;
+      return;
+    end
     screen = gdk_screen_get_default();
     root = screen.get_root_window[];
     pos= root.get_pointer[];
@@ -77,10 +88,14 @@ function [btn,%pt,win,Cmenu]=cosclick()
   function y=add_extra_info_tooltip(args)
     win_tooltip=args(1)
     o=args(2)
-    hbox=win_tooltip.get_children[](1)
-    event_box_fg=hbox.get_children[](1)
-    event_box_bg=event_box_fg.get_children[](1)
-    label=event_box_bg.get_children[](1)
+    if gtk_get_major_version() >= 4 then
+      label=win_tooltip.get_data['label'];
+    else
+      hbox=win_tooltip.get_children[](1)
+      event_box_fg=hbox.get_children[](1)
+      event_box_bg=event_box_fg.get_children[](1)
+      label=event_box_bg.get_children[](1)
+    end
     str=mini_standard_document(o);
     if %win32 then
       str=strsubst(str,'<small><small>','<small>');
@@ -98,7 +113,11 @@ function [btn,%pt,win,Cmenu]=cosclick()
       remove_timeout(id);
       id = win_tooltip.get_data["id2"];
       remove_timeout(id);
-      win_tooltip.destroy[]
+      if gtk_get_major_version() >= 4 then
+        scicos_gtk4_tooltip_destroy(win_tooltip);
+      else
+        win_tooltip.destroy[]
+      end
       win_tooltip=[]
     end
   endfunction
@@ -251,11 +270,13 @@ function [btn,%pt,win,Cmenu]=cosclick()
                   win_tooltip=destroy_block_tooltip(win_tooltip)
                 end
                 if win_tooltip.equal[[]] then
-                  win_tooltip=build_block_tooltip(scs_m.objs(kk))
+                  win_tooltip=build_block_tooltip(scs_m.objs(kk),xc,yc)
                 end
-                id=gtk_timeout_add(500,show_block_tooltip,list(win_tooltip))
-                id2=gtk_timeout_add(2000,add_extra_info_tooltip,list(win_tooltip,scs_m.objs(kk)))
-		win_tooltip.set_data[id=id,id2=id2];
+                if ~win_tooltip.equal[[]] then
+                  id=gtk_timeout_add(500,show_block_tooltip,list(win_tooltip))
+                  id2=gtk_timeout_add(2000,add_extra_info_tooltip,list(win_tooltip,scs_m.objs(kk)))
+                  win_tooltip.set_data[id=id,id2=id2];
+                end
                 kk_last=kk
               end
             else

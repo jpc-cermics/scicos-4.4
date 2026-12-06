@@ -119,6 +119,11 @@ function scicos_set_uimanager(is_top)
   
   // main code 
   // ---------
+  if gtk_get_major_version() >= 4 then
+    // no GtkUIManager in gtk4 (see scicos_gtk4_menus.sci)
+    scicos_gtk4_set_menus(is_top);
+    return;
+  end
   win=xget('window');
   window=nsp_graphic_widget(win);
   // only one children which is a GtkVBox
@@ -247,6 +252,10 @@ function scicos_action_set_sensitivity(win,name,sensitive)
   else
     window=win;
   end
+  if gtk_get_major_version() >= 4 then
+    scicos_gtk4_action_set_sensitivity(window,name,sensitive);
+    return;
+  end
   if window.check_data['uimanager']==%f then return;end 
   uimanager = window.get_data['uimanager'];
   L=uimanager.get_action_groups[]
@@ -267,6 +276,10 @@ function scicos_set_stop_sensitivity(sensitive)
   wins=intersect(winsid(),[inactive_windows(2)(:);curwin]');
   for i=1:length(wins)
     window=nsp_graphic_widget(wins(i));
+    if gtk_get_major_version() >= 4 then
+      scicos_gtk4_group_set_sensitivity(window,"scicos_stop",sensitive);
+      continue;
+    end
     if window.check_data['uimanager'] then 
       uimanager = window.get_data['uimanager'];
       L=uimanager.get_action_groups[]
@@ -299,6 +312,10 @@ function scicos_menu_sensitivity(flag)
   wins=intersect(winsid(),[inactive_windows(2)(:);curwin]');
   for i=1:length(wins)
     window=nsp_graphic_widget(wins(i));
+    if gtk_get_major_version() >= 4 then
+      scicos_gtk4_group_set_sensitivity(window,["global","scicos_stop"],flag);
+      continue;
+    end
     if window.check_data['uimanager'] then 
       uimanager = window.get_data['uimanager'];
       L=uimanager.get_action_groups[]

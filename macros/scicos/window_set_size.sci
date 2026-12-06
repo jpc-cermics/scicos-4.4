@@ -17,8 +17,15 @@ function window_set_size(win,viewport=[-1,-1],invalidate=%t,popup_dim=%t,read=%f
     if isempty(rect) then rect=[0,0,600,400];end
     wdim=zoom*[rect(3)-rect(1),rect(4)-rect(2)]+[50,100];
     D=gdk_display_get_default();
-    S=D.get_default_screen[]
-    wdim_max= [S.get_width[] S.get_height[]];
+    if gtk_get_major_version() >= 4 then
+      // gtk4: no GdkScreen, the size of the first monitor is used
+      M=D.get_monitors[];
+      g=M.get_object[0].get_geometry[];
+      wdim_max= [g.width g.height];
+    else
+      S=D.get_default_screen[]
+      wdim_max= [S.get_width[] S.get_height[]];
+    end
     wpdim = max(min(wdim,wdim_max),[0,0]);
     // printf("quit: scrolled_window_compute_size (%d,%d)\n",wpdim(1),wpdim(2));
   endfunction
