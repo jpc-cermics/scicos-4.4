@@ -1,0 +1,92 @@
+// gtk4 version of mpopup: GtkMenu does not exist in gtk4, the popup
+// menu is a GtkPopoverMenu built from a GMenu. Each entry activates the
+// action mpopup.select with the index of the entry as parameter. As
+// with gtk3, mpopup waits (gtk_main) until an entry is selected or the
+// popup is closed.
+
+function [menu,items]=scicos_gtk4_popup_menu(ll,items)
+// GMenu for the mpopup description ll (strings, lists for submenus
+// and hash tables with a name field); items(n) gives the label and the
+// arguments of entry n.
+  menu = g_menu_new();
+  for l=ll
+    if type(l,'short')=='s' then
+      label = l;
+      k = strindex(label,'|||');
+      if ~isempty(k) then label = part(label,1:k(1)-1);end
+      items($+1) = list(label,list());
+      menu.append_item[g_menu_item_new(label,sprintf("mpopup.select(''%d'')",length(items)))];
+    elseif type(l,'short')=='l' then
+      label = l(1);
+      k = strindex(label,'|||');
+      if ~isempty(k) then label = part(label,1:k(1)-1);end
+      [sub,items]=scicos_gtk4_popup_menu(list(l(2:$)),items);
+      menu.append_submenu[label,sub];
+    elseif type(l,'short')=='h' then
+      items($+1) = list(l.name,l);
+      menu.append_item[g_menu_item_new(l.name,sprintf("mpopup.select(''%d'')",length(items)))];
+    end
+  end
+endfunction
+
+function scicos_gtk4_popup_select(action,parameter,args)
+// an entry is selected
+  popover = args(1);
+  popover.set_data[selected=evstr(parameter.get_string[])];
+  scicos_gtk4_popup_quit(list(popover));
+endfunction
+
+function y=scicos_gtk4_popup_quit(args)
+// stop the gtk_main of mpopup (once)
+  popover = args(1);
+  if ~popover.get_data['done'] then
+    popover.set_data[done=%t];
+    gtk_main_quit();
+  end
+  y=%f;
+endfunction
+
+function scicos_gtk4_popup_closed(popover,args)
+// the popup is closed: the selection, if any, is activated after the
+// closed signal, thus the main loop is stopped a bit later.
+  gtk_timeout_add(50,scicos_gtk4_popup_quit,list(popover));
+endfunction
+
+function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent)
+// popup menu for ll attached to parent (by default the drawing area
+// of the current graphic window) and pointing to pt (user coordinates
+// of the current graphic window) when given.
+  Cmenu="Aborted";args=list();
+  [model,items]=scicos_gtk4_popup_menu(ll,list());
+  if length(items)==0 then return;end
+  if type(parent,'short')=='m' then
+    F=get_current_figure();
+    parent=scicos_gtk4_find_drawing(nsp_graphic_widget(F.id));
+    if type(parent,'short')=='m' then return;end
+  end
+  popover = gtk_popover_menu_new_from_model(model);
+  popover.set_parent[parent];
+  popover.set_has_arrow[%f];
+  if ~isempty(pt) then
+    [x,y]=xchange(pt(1),pt(2),'f2i');
+    popover.set_pointing_to[gdk_rectangle_new(x,y,1,1)];
+  end
+  group = g_simple_action_group_new();
+  group.add_action_entries[["select","s",""]];
+  action = group.lookup_action["select"];
+  action.connect["activate",scicos_gtk4_popup_select,list(popover)];
+  popover.insert_action_group["mpopup",group];
+  popover.set_data[selected=0];
+  popover.set_data[done=%f];
+  popover.connect["closed",scicos_gtk4_popup_closed];
+  popover.popup[];
+  gtk_main();
+  n = popover.get_data['selected'];
+  popover.unparent[];
+  if n==0 then return;end
+  Cmenu = items(n)(1);
+  args = items(n)(2);
+  if type(args,'short')=='h' && args.iskey['cmenu'] then
+    Cmenu=args.cmenu;
+  end
+endfunction

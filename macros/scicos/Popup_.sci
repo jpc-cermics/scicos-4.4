@@ -114,7 +114,7 @@ function Popup_()
     end
   end
   // activate the popup.
-  [Cmenu,args]=mpopup(%scicos_lhb_list(state_var))
+  [Cmenu,args]=mpopup(%scicos_lhb_list(state_var),pt=%pt)
   if type(args,"short")=="h" then 
     // XXX this is ugly but we need a way to transmit args
     btn=args;
