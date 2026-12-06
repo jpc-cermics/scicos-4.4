@@ -27,6 +27,7 @@
 #include <time.h>
 
 #include <gtk/gtk.h>
+#include "gtkblocks.h"
 
 #include "blocks.h"
 #include <nsp/matrix.h>
@@ -85,7 +86,9 @@ void scicos_gtkswitch_block (scicos_block * block, int flag)
   else if (flag == 5)
     {
       gtkswitch_data *D = (gtkswitch_data *) (*block->work);
-      gtk_widget_destroy(D->window);
+      if ( D == NULL ) return;
+      /* D->window is NULL if the window was closed by the user */
+      scicos_gtk_window_destroy(D->window);
       free(D);
       *block->work = NULL;
     }
@@ -93,67 +96,49 @@ void scicos_gtkswitch_block (scicos_block * block, int flag)
 
 
 
-static void cb_draw_value1( GtkToggleButton *button, gtkswitch_data *D)
+/* the value is changed by the button which becomes active */
+
+#if GTK_CHECK_VERSION(4,0,0)
+#define SCICOS_BUTTON_IS_ACTIVE(b) gtk_check_button_get_active (GTK_CHECK_BUTTON (b))
+#else
+#define SCICOS_BUTTON_IS_ACTIVE(b) gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (b))
+#endif
+
+static void cb_draw_value1( GtkWidget *button, gtkswitch_data *D)
 {
-  D->value = 1;
+  if ( SCICOS_BUTTON_IS_ACTIVE(button) ) D->value = 1;
 }
 
-static void cb_draw_value2( GtkToggleButton *button, gtkswitch_data *D )
+static void cb_draw_value2( GtkWidget *button, gtkswitch_data *D )
 {
-  D->value = 2;
+  if ( SCICOS_BUTTON_IS_ACTIVE(button) ) D->value = 2;
 }
 
 static void create_switch_controls (gtkswitch_data *D,int initial)
 {
-  GSList *group;
-  GtkWidget *button;
-  GtkWidget *window = NULL;
-  GtkWidget *box1;
-  GtkWidget *box2;
+  GtkWidget *button1, *button2;
+  GtkWidget *box;
 
-  D->window = window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
-  g_signal_connect (window, "destroy",
-		    G_CALLBACK (gtk_widget_destroyed),
-		    &window);
-  gtk_window_set_title (GTK_WINDOW (window), "switch controls");
-  gtk_container_set_border_width (GTK_CONTAINER (window), 0);
-#if GTK_CHECK_VERSION (3,0,0)
-  box1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  scicos_gtk_window_new ("switch controls", &D->window);
+  box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+  scicos_gtk_set_margin (box, 10);
+  scicos_gtk_window_set_child (D->window, box);
+
+#if GTK_CHECK_VERSION(4,0,0)
+  /* gtk4: radio buttons are grouped check buttons */
+  button1 = gtk_check_button_new_with_label ("input one");
+  button2 = gtk_check_button_new_with_label ("input two");
+  gtk_check_button_set_group (GTK_CHECK_BUTTON (button2), GTK_CHECK_BUTTON (button1));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON ((initial == 2) ? button2 : button1), TRUE);
 #else
-  box1 = gtk_vbox_new (FALSE, 0);
+  button1 = gtk_radio_button_new_with_label (NULL, "input one");
+  button2 = gtk_radio_button_new_with_label_from_widget (GTK_RADIO_BUTTON (button1), "input two");
+  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON ((initial == 2) ? button2 : button1), TRUE);
 #endif
-  gtk_container_add (GTK_CONTAINER (window), box1);
-  gtk_widget_show (box1);
+  g_signal_connect (button1, "toggled", G_CALLBACK (cb_draw_value1), D);
+  g_signal_connect (button2, "toggled", G_CALLBACK (cb_draw_value2), D);
+  scicos_gtk_box_append (box, button1);
+  scicos_gtk_box_append (box, button2);
 
-#if GTK_CHECK_VERSION (3,0,0)
-  box2 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
-#else
-  box2 = gtk_vbox_new (FALSE, 10);
-#endif
-  gtk_container_set_border_width (GTK_CONTAINER (box2), 10);
-  gtk_box_pack_start (GTK_BOX (box1), box2, TRUE, TRUE, 0);
-  gtk_widget_show (box2);
-
-  button = gtk_radio_button_new_with_label (NULL, "input one");
-  gtk_box_pack_start (GTK_BOX (box2), button, TRUE, TRUE, 0);
-  if (initial == 1)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), TRUE);
-  gtk_widget_show (button);
-  g_signal_connect (button, "toggled", G_CALLBACK (cb_draw_value1), D);
-
-#if GTK_CHECK_VERSION (3,0,0)
-  group = gtk_radio_button_get_group (GTK_RADIO_BUTTON (button));
-#else
-  group = gtk_radio_button_group (GTK_RADIO_BUTTON (button));
-#endif
-
-  button = gtk_radio_button_new_with_label(group, "input two");
-  if (initial == 2)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), TRUE);
-  g_signal_connect (button, "toggled", G_CALLBACK (cb_draw_value2), D);
-
-  gtk_box_pack_start (GTK_BOX (box2), button, TRUE, TRUE, 0);
-  gtk_widget_show (button);
-
-  gtk_widget_show (window);
+  scicos_gtk_window_show (D->window);
 }
