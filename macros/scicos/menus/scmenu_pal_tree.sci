@@ -55,7 +55,7 @@ function window=scicos_palette_treeview(L)
   function press_event_handler(tree_view,event)
     if event.button== 3 && event.type == GDK.BUTTON_PRESS then
       // a right press
-      path=tree_view.get_path_at_pos[event.x, event.y];
+      path=scicos_tree_view_path_at_pos(tree_view,event.x,event.y);
 
       if type(path,'short')=='none' then
         // here we could decide to do something if
@@ -77,7 +77,7 @@ function window=scicos_palette_treeview(L)
        text= model.get_value[iter,1];
 
        ll = list('Help', 'Details');
-       [Cmenu,args]=mpopup(ll);
+       [Cmenu,args]=mpopup(ll,parent=tree_view,pos=[event.x,event.y]);
        if Cmenu == 'Help' then
          cos_help(text)
        elseif Cmenu == 'Details' then

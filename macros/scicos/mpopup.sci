@@ -1,9 +1,10 @@
-function [Cmenu,args]=mpopup(ll,pt=[],parent=[])
+function [Cmenu,args]=mpopup(ll,pt=[],parent=[],pos=[])
 // creates popup menus this could be changed
 // using the uimanager
 // pt and parent are used with gtk4 (see scicos_gtk4_mpopup): the popup
 // is attached to parent (by default the drawing area of the current
-// graphic window) and points to pt (user coordinates).
+// graphic window) and points to pt (user coordinates) or to pos
+// (pixel coordinates in parent).
 
   function menuitem_response(w,args)
   // right button menu activation
@@ -61,7 +62,7 @@ function [Cmenu,args]=mpopup(ll,pt=[],parent=[])
   args=list();
   if length(ll)==0 then return;end
   if gtk_get_major_version() >= 4 then
-    [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent);
+    [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent,pos);
     return;
   end
   menu = createmenu(ll);

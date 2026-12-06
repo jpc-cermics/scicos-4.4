@@ -52,10 +52,11 @@ function scicos_gtk4_popup_closed(popover,args)
   gtk_timeout_add(50,scicos_gtk4_popup_quit,list(popover));
 endfunction
 
-function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent)
+function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent,pos)
 // popup menu for ll attached to parent (by default the drawing area
 // of the current graphic window) and pointing to pt (user coordinates
-// of the current graphic window) when given.
+// of the current graphic window) or to pos (pixel coordinates in parent)
+// when given.
   Cmenu="Aborted";args=list();
   [model,items]=scicos_gtk4_popup_menu(ll,list());
   if length(items)==0 then return;end
@@ -67,7 +68,9 @@ function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent)
   popover = gtk_popover_menu_new_from_model(model);
   popover.set_parent[parent];
   popover.set_has_arrow[%f];
-  if ~isempty(pt) then
+  if ~isempty(pos) then
+    popover.set_pointing_to[gdk_rectangle_new(pos(1),pos(2),1,1)];
+  elseif ~isempty(pt) then
     [x,y]=xchange(pt(1),pt(2),'f2i');
     popover.set_pointing_to[gdk_rectangle_new(x,y,1,1)];
   end
@@ -88,5 +91,18 @@ function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent)
   args = items(n)(2);
   if type(args,'short')=='h' && args.iskey['cmenu'] then
     Cmenu=args.cmenu;
+  end
+endfunction
+
+function path=scicos_tree_view_path_at_pos(tree_view,x,y)
+// path of the row at position (x,y) of an event in tree_view or None
+// (gtk4: event coordinates are widget coordinates and get_path_at_pos
+// fails when there is no row at the given position).
+  if gtk_get_major_version() >= 4 then
+    [x,y]=tree_view.convert_widget_to_bin_window_coords[x,y];
+    ok=execstr('path=tree_view.get_path_at_pos[x,y];',errcatch=%t);
+    if ~ok then lasterror();path=none_create();end
+  else
+    path=tree_view.get_path_at_pos[x,y];
   end
 endfunction

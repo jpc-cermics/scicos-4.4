@@ -211,7 +211,7 @@ function icon_list=scicos_build_iconlist(S,combo)
       text= model.get_value[iter,1];
       //printf ("right-press activated over item text is %s\n", text);
       ll = list('Help', 'Details');
-      [Cmenu,args]=mpopup(ll);
+      [Cmenu,args]=mpopup(ll,parent=icon_view,pos=[event.x,event.y]);
       if Cmenu == 'Help' then
 	cos_help(text);
       elseif Cmenu == 'Details' then
