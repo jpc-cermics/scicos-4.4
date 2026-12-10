@@ -141,6 +141,9 @@ function toolbar=scicos_gtk4_toolbar(is_top)
       toolbar.append[button];
     end
   end
+  // gtk3 toolbars used large toolbar icons (24 pixels), a gtk4 button
+  // uses 16 pixels
+  scicos_gtk4_set_icon_size(toolbar,24);
 endfunction
 
 function scicos_gtk4_set_menus(is_top)
