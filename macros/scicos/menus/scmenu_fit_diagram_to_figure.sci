@@ -1,10 +1,8 @@
 function scmenu_fit_diagram_to_figure()
-  printf("enter: scmenu_fit_diagram_to_figure\n");
   Cmenu='';
   xinfo('Fit diagram to figure');
   F=get_current_figure()
   gh=nsp_graphic_widget(curwin) // get widget associated to the current graphics window
-  r=gh.get_size[];              // get widget size
   rect=dig_bound(scs_m);        // Scicos diagram size
   if isempty(rect) then         // if the schematics is not defined we return;
     return;
