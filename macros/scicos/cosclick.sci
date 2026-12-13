@@ -221,12 +221,21 @@ function [btn,%pt,win,Cmenu]=cosclick()
     htype=[];hsize=[];hcolor=[];
     gr_port=[];
     kk_last=[];
+    last_pt=[];last_win=0;
 
     //new : motion event loop (Alan,30/05/13)
     while %t
       //switch getmotion to %f to not show the tooltip
       [btn,xc,yc,win,str]=xclick(getkey=%t,cursor=%f,getmotion=%t)
       // [id,id2]=remove_timeout(id,id2)
+      // a motion event at the same position (gtk4 sends one when the
+      // tooltip popover is created) must not destroy the tooltip and
+      // its timers: the tooltip would never be shown.
+      if btn==-1 && ~win_tooltip.equal[[]] && ~isempty(last_pt) && ...
+            win==last_win && xc==last_pt(1) && yc==last_pt(2) then
+        continue;
+      end
+      last_pt=[xc,yc];last_win=win;
       win_tooltip=destroy_block_tooltip(win_tooltip)
 
       if (btn~=-1) then

@@ -52,6 +52,19 @@ function scicos_gtk4_popup_closed(popover,args)
   gtk_timeout_add(50,scicos_gtk4_popup_quit,list(popover));
 endfunction
 
+function [x,y]=scicos_gtk4_f2i(xc,yc)
+// pixel position, in the drawing area of the current graphic window, of
+// the point (xc,yc) given in user coordinates. xchange(xc,yc,'f2i') can
+// not be used: it relies on scales which are not kept up to date by the
+// new graphics (it gives 32767 and the popup is dismissed). The map is
+// affine and is obtained from the inverse conversion of the Axes.
+  F=get_current_figure();
+  [p0,A]=F.axes_pt[0,0];
+  [p1,A]=F.axes_pt[100,100];
+  x=round((xc-p0(1))*100/(p1(1)-p0(1)));
+  y=round((yc-p0(2))*100/(p1(2)-p0(2)));
+endfunction
+
 function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent,pos)
 // popup menu for ll attached to parent (by default the drawing area
 // of the current graphic window) and pointing to pt (user coordinates
@@ -71,7 +84,7 @@ function [Cmenu,args]=scicos_gtk4_mpopup(ll,pt,parent,pos)
   if ~isempty(pos) then
     popover.set_pointing_to[gdk_rectangle_new(pos(1),pos(2),1,1)];
   elseif ~isempty(pt) then
-    [x,y]=xchange(pt(1),pt(2),'f2i');
+    [x,y]=scicos_gtk4_f2i(pt(1),pt(2));
     popover.set_pointing_to[gdk_rectangle_new(x,y,1,1)];
   end
   group = g_simple_action_group_new();

@@ -25,7 +25,7 @@ function popover=scicos_gtk4_tooltip_new(o,xc,yc)
   F=get_current_figure();
   drawing=scicos_gtk4_find_drawing(nsp_graphic_widget(F.id));
   if type(drawing,'short')=='m' then return;end
-  [x,y]=xchange(xc,yc,'f2i');
+  [x,y]=scicos_gtk4_f2i(xc,yc);
   popover = gtk_popover_new(drawing);
   popover.set_autohide[%f];
   popover.set_has_arrow[%f];
