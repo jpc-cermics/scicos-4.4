@@ -111,9 +111,19 @@ function L=gtk_scicos_x_choices(desc,Li)
   endfunction
   
   function []=delete_callback(wid1,wid2,args)
+    // gtk3: delete-event gives (window,event,data)
     dialog=args(1);
     dialog.user_data=args(2);
     gtk_main_quit()
+  endfunction
+
+  function r=close_request_callback(wid,args)
+    // gtk4: close-request gives (window,data), %t keeps the window which
+    // is destroyed by the main code
+    dialog=args(1);
+    dialog.user_data=args(2);
+    gtk_main_quit()
+    r=%t;
   endfunction
   
   function changed_callback(entry,data)
@@ -226,7 +236,11 @@ function L=gtk_scicos_x_choices(desc,Li)
   button_help.connect["clicked", button_callback,list(dialog,H.Help)];
   button_cancel.connect["clicked",button_callback,list(dialog,H.Cancel)];
   button_ok.connect["clicked",button_callback,list(dialog,H.Ok)];
-  dialog.connect["delete-event",delete_callback,list(dialog,H.Cancel)];
+  if exists('gtk_get_major_version','function') && gtk_get_major_version() >= 4 then
+    dialog.connect["close-request",close_request_callback,list(dialog,H.Cancel)];
+  else
+    dialog.connect["delete-event",delete_callback,list(dialog,H.Cancel)];
+  end
   
   F=get_current_figure();
   gh=nsp_graphic_widget(F.id);
