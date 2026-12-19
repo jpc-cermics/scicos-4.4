@@ -22,7 +22,7 @@ function OpenSet_()
       Scicos_commands=[]
       Cmenu='';%pt=[]    
     else
-      inactive_windows(1)($+1)=super_path;inactive_windows(2)($+1)=curwin
+      inactive_windows_add(super_path,curwin)
       super_path=[super_path,%kk]
       [o,modified,newparametersb,needcompileb,editedb]=clickin( scs_m.objs(%kk));
       indx=find(curwin==inactive_windows(2))
@@ -54,7 +54,7 @@ function OpenSet_()
       selecthilite(Select_back,%f); //  unHilite previous objects
       Select=[%kk %win];            //  select the double clicked block 
       selecthilite(Select,%t) ;     
-      inactive_windows(1)($+1)=super_path;inactive_windows(2)($+1)=curwin
+      inactive_windows_add(super_path,curwin)
       super_path=[super_path,%kk] ; 
       [o,modified,newparametersb,needcompileb,editedb]=clickin(scs_m(%Path));
       indx=find(curwin==inactive_windows(2))

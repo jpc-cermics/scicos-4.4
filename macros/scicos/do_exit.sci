@@ -28,8 +28,7 @@ function do_exit()
     ii=winrem(find(windows(winrem,1)>0)) //find super block (not palette)
     if size(ii,'*')<>1 then printf('non e possibile\n'),pause,end
     winkeep=windows(ii(1),2)
-    inactive_windows(1)($+1)=super_path
-    inactive_windows(2)($+1)=winkeep  // (1) is for security
+    inactive_windows_add(super_path,winkeep)
     if or(winkeep==winsid()) then  // in case the current window is open and
                             // remains open by becoming inactive
       ww=get_current_figure();

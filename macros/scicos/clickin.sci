@@ -31,10 +31,15 @@ function [o,modified,newparameters,needcompile,edited]=clickin(o)
         end
       end
       curwinc=-1
-      for jk=jkk 
-        curwinc=inactive_windows(2)(jk)
+      if ~isempty(jkk) then
+        // reuse the window of the last registered entry
+        curwinc=inactive_windows(2)(jkk($))
+        curwin=curwinc
+      end
+      // remove the entries from the end: removing an entry shifts the
+      // indices of the next ones
+      for jk=jkk($:-1:1)
         inactive_windows(1)(jk)=null();inactive_windows(2)(jk)=[]
-        curwin=curwinc           
       end
       if curwinc<0 then
         curwin=get_new_window(windows); //** need a brand new window where open the 

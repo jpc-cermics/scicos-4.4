@@ -362,7 +362,10 @@ function [btn,%pt,win,Cmenu]=cosclick()
   end
 
   if ~isempty(win) & ~isempty(find(win==inactive_windows(2))) then
-    pathh=inactive_windows(1)(find(win==inactive_windows(2)))
+    // a window number should be registered once (inactive_windows_add),
+    // take the last (most recent) entry anyway
+    indx=find(win==inactive_windows(2));
+    pathh=inactive_windows(1)(indx($))
 
     if (btn==-2) then
       cmd= mcmd;
@@ -446,7 +449,13 @@ function [btn,%pt,win,Cmenu]=cosclick()
     elseif ~isempty(strindex(str,'scicos_tb')) then
       // click in a scicos toolbar menu
       [mcmd,vwin]=sscanf(str,'scicos_tb(%[^,],%d)');
-      Cmenu = mcmd;
+      if vwin==curwin then
+        Cmenu = mcmd;
+      else
+        // toolbar of a window which is neither the current window nor
+        // an inactive one (handled above): ignored
+        Cmenu=''; %pt=[];
+      end
     elseif part(str,1:9)=='scicos_br' then
       // A browser row was activated
       [str1,pathh]=sscanf(str,'scicos_br(%[^,],%[^)])');
