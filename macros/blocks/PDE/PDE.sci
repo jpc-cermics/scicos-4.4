@@ -1,7 +1,7 @@
 function [x,y,typ]=PDE(job,arg1,arg2)
 // Copyright INRIA
 // code developed by EADS-CCR
-// Reference: "Scicos user guid", http://www.scicos.org     
+// Reference: "Scicos user guid",
 
   x=[];y=[];typ=[]; 
   select job

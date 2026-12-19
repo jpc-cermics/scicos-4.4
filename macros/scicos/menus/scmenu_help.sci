@@ -70,6 +70,6 @@ function [ok]=cos_help(topic)
   if %scicos_topics.iskey[topic] then
     help(%scicos_topics(topic));
   else
-    help("http://www.scicos.org/HELP/eng/scicos/'+topic+'.htm');
+    help("http://www-scicos.inria.fr/HELP/eng/scicos/'+topic+'.htm');
   end
 endfunction

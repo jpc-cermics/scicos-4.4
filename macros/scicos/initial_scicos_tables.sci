@@ -485,7 +485,7 @@ function [%scicos_pal,%scicos_menu, %scicos_toolbar, %scicos_short, %scicos_help
 
   // Hash table for help topics ==============================
   // that's just an example to be used with cos_help('scicos')
-  %scicos_topics('scicos')='http://www.scicos.org/HELP/eng/scicos/whatis_scicos.htm'
+  %scicos_topics('scicos')='http://www-scicos.inria.fr/HELP/eng/scicos/whatis_scicos.htm'
 endfunction
 
 //
