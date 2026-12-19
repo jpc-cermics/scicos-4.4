@@ -596,13 +596,15 @@ function menuitem_display_response(w,args)
 endfunction
 
 function menuitem_derivatives_response(w,args)
-  // printf("Menu item [%s] activated \n",args(1));
+  if ~w.get_active[] then return;end
+  demo_xml_derivatives(args);
+endfunction
+
+function demo_xml_derivatives(args)
   new_mode = strsubst(tolower(args(1))," ","_");
   treeview = args(2);
   model = treeview.get_model[];
   hbox_data = args(3);
-
-  if ~w.get_active[] then return;end
   
   global(need_compile=%f);
   global(der_mode="unset");
@@ -629,7 +631,75 @@ function menuitem_derivatives_response(w,args)
   modelica_data_hbox_populate(model, hbox_data,  -1);
 endfunction
 
+function demo_xml_gtk4_action(action,parameter,args)
+  // handler of the actions of the gtk4 menubar
+  select args(1)
+    case "derivatives" then
+      name = parameter.get_string[];
+      action.set_state[parameter];
+      demo_xml_derivatives(list(name,args(2),args(3)));
+    case "display" then
+      action.set_state[parameter];
+    case "quit" then
+      menuitem_response([],list("quit",args(2)));
+    else
+      menuitem_response([],args);
+  end
+endfunction
+
+function menubar=demo_xml_menubar_gtk4(fname,window,treeview, hbox_data)
+  // gtk4 version: GMenu + GSimpleActionGroup (prefix "mod")
+  group = g_simple_action_group_new();
+  A = list(list("open",list("open",treeview)),...
+	   list("close",list("close",treeview)),...
+	   list("save",list("save",fname,treeview)),...
+	   list("save-as",list("save-as",fname,treeview)),...
+	   list("quit",list("quit",window)));
+  for i=1:length(A)
+    group.add_action_entries[[A(i)(1),"",""]];
+    action = group.lookup_action[A(i)(1)];
+    action.connect["activate",demo_xml_gtk4_action,A(i)(2)];
+  end
+  group.add_action_entries[["derivatives","s","''Fixed states''"]];
+  action = group.lookup_action["derivatives"];
+  action.connect["activate",demo_xml_gtk4_action,list("derivatives",treeview,hbox_data)];
+  group.add_action_entries[["display","s","''Normal''"]];
+  action = group.lookup_action["display"];
+  action.connect["activate",demo_xml_gtk4_action,list("display",treeview)];
+  window.insert_action_group["mod",group];
+  window.set_data[modelica_actions=group];
+  model = g_menu_new();
+  m = g_menu_new();
+  labels=["Open","open";"Close","close";"Save","save";"Save as","save-as";"Quit","quit"];
+  for i=1:size(labels,1)
+    m.append[labels(i,1),"mod."+labels(i,2)];
+  end
+  model.append_submenu["File",m];
+  m = g_menu_new();
+  names=["Fixed states";"Steady states";"Set weights to 0.0"];
+  for i=1:size(names,'*')
+    item = g_menu_item_new(names(i),"mod.derivatives");
+    item.set_attribute_value["target",g_variant_new_string(names(i))];
+    m.append_item[item];
+  end
+  model.append_submenu["Derivatives",m];
+  m = g_menu_new();
+  names=["Normal";"Simplified model";"Only Fixed items";"Selected";
+	 "Selected (show all)";"Changed (show all)"];
+  for i=1:size(names,'*')
+    item = g_menu_item_new(names(i),"mod.display");
+    item.set_attribute_value["target",g_variant_new_string(names(i))];
+    m.append_item[item];
+  end
+  model.append_submenu["Display",m];
+  menubar = gtk_popover_menu_bar_new_from_model(model);
+endfunction
+
 function menubar=demo_xml_menubar(fname,window,treeview, hbox_data)
+  if gtk_get_major_version() >= 4 then
+    menubar = demo_xml_menubar_gtk4(fname,window,treeview, hbox_data);
+    return;
+  end
   tearoff = %f;
   menubar = gtkmenubar_new ();
   // File Menu
