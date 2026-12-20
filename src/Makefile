@@ -53,14 +53,6 @@ OBJS = $(OBJSC)
 OTHERLIBS=`$(PKG_CONFIG) $(GTK_PKG) --libs` $(LAPACK_LIBS) $(BLAS_LIBS) 
 include $(SCIDIR)/config/Makeso.incl
 
-all:: Makefile.mak
-
-Makefile.mak: Makefile
-	$(SCIDIR)/scripts/Mak2VCMak Makefile
-
-Makefile.amk	: Makefile
-	$(SCIDIR)/scripts/Mak2ABSMak Makefile
-
 distclean:: clean 
 
 clean:: 
