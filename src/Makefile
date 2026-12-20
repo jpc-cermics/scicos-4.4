@@ -68,6 +68,17 @@ clean::
 	@$(RM) */*.o */*.lo 
 	@$(RM) -fr */.libs 
 
+# the logo is embedded in about.c as a C array generated from scicos-logo.svg.
+# scicos-logo-svg.h is under git: xxd is only needed to regenerate it.
+
+about.o about.lo: scicos-logo-svg.h
+
+scicos-logo-svg.h: scicos-logo.svg
+	@if which xxd > /dev/null 2>&1; then \
+	  echo "generating $@ from $<"; \
+	  xxd -i $< | sed 's/^unsigned char /static const unsigned char /; s/^unsigned int /static const unsigned int /' > $@; \
+	else echo "warning: xxd not found, $@ not regenerated"; fi
+
 # special rules for compilation 
 
 sundials/%.o: sundials/%.c 

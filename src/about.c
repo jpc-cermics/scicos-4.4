@@ -27,6 +27,7 @@
 #include <gtk/gtk.h>
 #include <nsp/config.h>
 #include "scicos-logo.xpm" 
+#include "scicos-logo-svg.h" /* generated from F-carre.svg with xxd -i */
 
 /* This shouls be elsewhere */
 #define SCICOS_VERSION "4.4" 
@@ -68,11 +69,36 @@ void create_scicos_about(void)
     "write to the Free Software Foundation, Inc., 59 Temple Place - Suite 330,\n"
     "Boston, MA 02111-1307, USA.\n";
   
-  pixbuf = NULL;
+  /* logo: svg embedded in scicos-logo-svg.h, xpm as a fallback */
   transparent = NULL;
-  pixbuf =gdk_pixbuf_new_from_xpm_data (scicos_logo);
-  transparent = gdk_pixbuf_add_alpha (pixbuf, TRUE, 0xff, 0xff, 0xff);
-  g_object_unref (pixbuf);
+  {
+    GdkPixbufLoader *loader = gdk_pixbuf_loader_new ();
+    gdk_pixbuf_loader_set_size (loader, 128, 128);
+    if ( gdk_pixbuf_loader_write (loader, scicos_logo_svg, scicos_logo_svg_len, NULL)
+	 && gdk_pixbuf_loader_close (loader, NULL))
+      {
+	pixbuf = gdk_pixbuf_loader_get_pixbuf (loader);
+	if ( pixbuf != NULL ) transparent = g_object_ref (pixbuf);
+      }
+    else
+      gdk_pixbuf_loader_close (loader, NULL);
+    g_object_unref (loader);
+  }
+  if ( transparent == NULL )
+    {
+      pixbuf = gdk_pixbuf_new_from_xpm_data (scicos_logo);
+      transparent = gdk_pixbuf_add_alpha (pixbuf, TRUE, 0xff, 0xff, 0xff);
+      g_object_unref (pixbuf);
+    }
+  /* the logo property is a GdkPixbuf in gtk3 and a GdkPaintable in gtk4 */
+  gpointer logo = transparent;
+#if GTK_CHECK_VERSION(4,0,0)
+  if ( transparent != NULL )
+    {
+      logo = gdk_texture_new_for_pixbuf (transparent);
+      g_object_unref (transparent);
+    }
+#endif
   /* gtk_about_dialog_set_email_hook (activate_email, NULL, NULL); */
   /* gtk_about_dialog_set_url_hook (activate_url, NULL, NULL);*/
   gtk_show_about_dialog (NULL,/*GTK_WINDOW (window),*/
@@ -80,14 +106,14 @@ void create_scicos_about(void)
 			 "version", SCICOS_VERSION,
 			 "copyright", "(C) 2004-2017 The Scicos Team",
 			 "license", license,
-			 "website", "http://www-scicos.inria.fr/",
+			 "website", "http://nsp-project.github.io/scicos",
 			 "authors", authors,
 #if 0
 			 "documenters", documentors,
 #endif
-			 "logo", transparent,
+			 "logo", logo,
                          "title", "About Scicos",
 			 NULL);
 
-  g_object_unref (transparent);
+  if ( logo != NULL ) g_object_unref (logo);
 }
